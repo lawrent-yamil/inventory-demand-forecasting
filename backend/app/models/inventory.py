@@ -26,7 +26,7 @@ class Category(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(80), unique=True)
 
-    products: Mapped[list["Product"]] = relationship(back_populates="category")
+    products: Mapped[list[Product]] = relationship(back_populates="category")
 
 
 class Product(Base):
@@ -48,8 +48,8 @@ class Product(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     category: Mapped[Category] = relationship(back_populates="products")
-    sales: Mapped[list["Sale"]] = relationship(back_populates="product")
-    movements: Mapped[list["InventoryMovement"]] = relationship(back_populates="product")
+    sales: Mapped[list[Sale]] = relationship(back_populates="product")
+    movements: Mapped[list[InventoryMovement]] = relationship(back_populates="product")
 
 
 class Sale(Base):

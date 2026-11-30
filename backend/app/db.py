@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
     """Base class for all ORM models."""
 
 
-def get_db() -> Generator[Session, None, None]:
+def get_db() -> Generator[Session]:
     """FastAPI dependency that opens a session per request and always closes it."""
     db = SessionLocal()
     try:

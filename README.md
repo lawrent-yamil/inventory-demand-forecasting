@@ -181,7 +181,7 @@ docker compose exec api python -m app.seed
 
 ### Without Docker
 
-Backend (Python 3.12+), with a PostgreSQL instance running:
+Backend (Python 3.15+), with a PostgreSQL instance running:
 
 ```bash
 cd backend
@@ -194,7 +194,7 @@ python -m app.seed
 uvicorn app.main:app --reload
 ```
 
-Frontend (Node.js 20+):
+Frontend (Node.js 26+):
 
 ```bash
 cd frontend
