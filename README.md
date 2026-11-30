@@ -136,8 +136,12 @@ The dashboard is a Next.js App Router application in `frontend/`.
 - The stock form uses a Server Action, so the browser never calls the API directly. The API URL stays private (`API_URL`) and the backend does not need to be exposed to the browser.
 - After a change, `revalidatePath` refreshes the pages that show stock.
 - Filters are a plain GET form, so they live in the URL and can be shared.
+- Each page has a skeleton loader (`loading.tsx`) shaped like its content, shown while data is fetched.
+- Light and dark themes. The first visit follows the system setting, the toggle choice is remembered, and an inline script applies it before the first paint so there is no flash. Colors are semantic tokens defined once in `globals.css`.
 
 ![Product list](docs/screenshots/products.png)
+
+![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
 - The chart is built with Recharts.
 
 ## Demand forecasting

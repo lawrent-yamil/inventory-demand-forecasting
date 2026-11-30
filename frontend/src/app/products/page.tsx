@@ -26,7 +26,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
-        <p className="mt-1 text-sm text-slate-500">{products.total} products</p>
+        <p className="mt-1 text-sm text-muted">{products.total} products</p>
       </div>
 
       {/* A plain GET form: filters live in the URL, so they can be shared and work without JavaScript. */}
@@ -35,12 +35,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           name="search"
           defaultValue={search}
           placeholder="Search by name or SKU"
-          className="w-64 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="w-64 rounded-md border border-line-strong bg-surface px-3 py-2 text-sm"
         />
         <select
           name="category_id"
           defaultValue={category_id}
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="rounded-md border border-line-strong bg-surface px-3 py-2 text-sm"
         >
           <option value="">All categories</option>
           {categories.map((c) => (
@@ -49,19 +49,19 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             </option>
           ))}
         </select>
-        <button className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">
+        <button className="rounded-md bg-foreground px-4 py-2 text-sm text-background hover:opacity-90">
           Filter
         </button>
         {(search || category_id) && (
-          <Link href="/products" className="self-center text-sm text-slate-500 hover:underline">
+          <Link href="/products" className="self-center text-sm text-muted hover:underline">
             Clear
           </Link>
         )}
       </form>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
+          <thead className="bg-surface-muted text-left text-muted">
             <tr>
               <th className="px-5 py-2 font-medium">SKU</th>
               <th className="px-5 py-2 font-medium">Name</th>
@@ -72,18 +72,18 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <th className="px-5 py-2 font-medium">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {products.items.map((p) => {
               const advice = statusById.get(p.id);
               return (
-                <tr key={p.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3 text-slate-500">{p.sku}</td>
+                <tr key={p.id} className="hover:bg-surface-muted">
+                  <td className="px-5 py-3 text-muted">{p.sku}</td>
                   <td className="px-5 py-3">
                     <Link href={`/products/${p.id}`} className="font-medium hover:underline">
                       {p.name}
                     </Link>
                   </td>
-                  <td className="px-5 py-3 text-slate-600">{p.category}</td>
+                  <td className="px-5 py-3 text-muted">{p.category}</td>
                   <td className="px-5 py-3 text-right tabular-nums">{formatMoney(p.unit_price)}</td>
                   <td className="px-5 py-3 text-right tabular-nums">{p.stock_on_hand}</td>
                   <td className="px-5 py-3 text-right tabular-nums">
@@ -96,7 +96,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           </tbody>
         </table>
         {products.items.length === 0 && (
-          <p className="px-5 py-6 text-sm text-slate-500">No products match the filters.</p>
+          <p className="px-5 py-6 text-sm text-muted">No products match the filters.</p>
         )}
       </div>
     </div>

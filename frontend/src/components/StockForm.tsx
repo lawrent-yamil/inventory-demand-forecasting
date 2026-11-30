@@ -21,12 +21,12 @@ export function StockForm({ productId }: { productId: number }) {
     <form action={formAction} className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm">
-          <span className="text-slate-600">Type</span>
+          <span className="text-muted">Type</span>
           <select
             name="kind"
             value={kind}
             onChange={(e) => setKind(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+            className="mt-1 w-full rounded-md border border-line-strong bg-surface px-3 py-2"
           >
             <option value="sale">Sale</option>
             <option value="purchase">Purchase</option>
@@ -34,37 +34,37 @@ export function StockForm({ productId }: { productId: number }) {
           </select>
         </label>
         <label className="text-sm">
-          <span className="text-slate-600">Quantity</span>
+          <span className="text-muted">Quantity</span>
           <input
             name="quantity"
             type="number"
             step={1}
             min={kind === "adjustment" ? undefined : 1}
             required
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+            className="mt-1 w-full rounded-md border border-line-strong bg-surface px-3 py-2"
           />
         </label>
       </div>
       {kind !== "sale" && (
         <label className="block text-sm">
-          <span className="text-slate-600">Note</span>
+          <span className="text-muted">Note</span>
           <input
             name="note"
             maxLength={500}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+            className="mt-1 w-full rounded-md border border-line-strong bg-surface px-3 py-2"
           />
         </label>
       )}
-      <p className="text-xs text-slate-500">{help[kind]}</p>
+      <p className="text-xs text-muted">{help[kind]}</p>
       <div className="flex items-center gap-3">
         <button
           disabled={pending}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700 disabled:opacity-50"
+          className="rounded-md bg-foreground px-4 py-2 text-sm text-background hover:opacity-90 disabled:opacity-50"
         >
           {pending ? "Saving..." : "Save"}
         </button>
         {state && (
-          <p className={`text-sm ${state.ok ? "text-emerald-700" : "text-red-700"}`}>
+          <p className={`text-sm ${state.ok ? "text-positive" : "text-negative"}`}>
             {state.message}
           </p>
         )}

@@ -21,7 +21,7 @@ export default async function Dashboard() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted">
           Stock levels and reorder alerts based on the weekly demand forecast.
         </p>
       </div>
@@ -41,20 +41,20 @@ export default async function Dashboard() {
         />
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 px-5 py-4">
+      <section className="rounded-lg border border-line bg-surface">
+        <div className="border-b border-line px-5 py-4">
           <h2 className="font-medium">Reorder alerts</h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             Critical: stock runs out before a new order could arrive. Reorder: stock is at or below
             the reorder point.
           </p>
         </div>
         {alerts.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-slate-500">All products have enough stock.</p>
+          <p className="px-5 py-6 text-sm text-muted">All products have enough stock.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-surface-muted text-left text-muted">
                 <tr>
                   <th className="px-5 py-2 font-medium">Product</th>
                   <th className="px-5 py-2 font-medium">Status</th>
@@ -65,13 +65,13 @@ export default async function Dashboard() {
                   <th className="px-5 py-2 text-right font-medium">Suggested order</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {alerts.map((item) => (
-                  <tr key={item.product_id} className="hover:bg-slate-50">
+                  <tr key={item.product_id} className="hover:bg-surface-muted">
                     <td className="px-5 py-3">
                       <Link href={`/products/${item.product_id}`} className="hover:underline">
                         <span className="font-medium">{item.name}</span>
-                        <span className="ml-2 text-slate-400">{item.sku}</span>
+                        <span className="ml-2 text-subtle">{item.sku}</span>
                       </Link>
                     </td>
                     <td className="px-5 py-3">

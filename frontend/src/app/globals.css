@@ -1,13 +1,53 @@
 @import "tailwindcss";
 
+/* Dark mode follows a "dark" class on <html>, set by ThemeToggle and the inline script in layout.tsx. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic color tokens. Components use these names, so the light and dark themes only change here. */
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --muted: #64748b;
+  --subtle: #94a3b8;
+  --skeleton: #e2e8f0;
+  --positive: #047857;
+  --negative: #b91c1c;
+  --accent: #4f46e5;
+}
+
+.dark {
+  --background: #020617;
+  --foreground: #e2e8f0;
+  --surface: #0f172a;
+  --surface-muted: #1e293b;
+  --line: #1e293b;
+  --line-strong: #334155;
+  --muted: #94a3b8;
+  --subtle: #64748b;
+  --skeleton: #1e293b;
+  --positive: #34d399;
+  --negative: #f87171;
+  --accent: #818cf8;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-skeleton: var(--skeleton);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-accent: var(--accent);
 }
 
 body {
