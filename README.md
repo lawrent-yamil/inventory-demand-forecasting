@@ -4,8 +4,8 @@
 
 Inventory management system with sales-based demand forecasting. Next.js, FastAPI, PostgreSQL and Scikit-Learn.
 
-**Live demo:** [inventory-demand-forecasting-pi.vercel.app](https://inventory-demand-forecasting-pi.vercel.app/)
-**API docs:** [inventory-forecast-api-faru.onrender.com/docs](https://inventory-forecast-api-faru.onrender.com/docs)
+- **Live demo:** [inventory-demand-forecasting-pi.vercel.app](https://inventory-demand-forecasting-pi.vercel.app/)
+- **API docs:** [inventory-forecast-api-faru.onrender.com/docs](https://inventory-forecast-api-faru.onrender.com/docs)
 
 The API runs on a free plan that sleeps when idle, so the first visit can take up to a minute.
 
