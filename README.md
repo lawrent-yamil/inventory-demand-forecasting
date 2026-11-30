@@ -8,7 +8,7 @@ Inventory management system with sales-based demand forecasting. Next.js, FastAP
 
 | Layer    | Technology                          |
 | -------- | ----------------------------------- |
-| Frontend | Next.js (App Router), TypeScript, Tailwind CSS |
+| Frontend | Next.js (App Router), TypeScript, Tailwind CSS, Recharts |
 | Backend  | FastAPI, SQLAlchemy, Alembic        |
 | Database | PostgreSQL                          |
 | Forecast | Scikit-Learn (Ridge regression), pandas |
@@ -89,6 +89,22 @@ Business rules live in `backend/app/services/inventory.py`, separate from the HT
 - A sale and its stock movement are written in the same transaction.
 - Stock can never go negative. The product row is locked (`SELECT ... FOR UPDATE`) while stock is checked, so two simultaneous sales cannot both use the last units.
 - Purchases must be positive. Sales can only be registered through `/sales`.
+
+## Frontend
+
+The dashboard is a Next.js App Router application in `frontend/`.
+
+| Page              | Content                                                                 |
+| ----------------- | ----------------------------------------------------------------------- |
+| `/`               | Headline numbers and reorder alerts, most urgent first                  |
+| `/products`       | Product list with stock, days of cover and status, with search and category filter |
+| `/products/{id}`  | Weekly sales with the 8 week forecast and its 80% range, reorder policy, forecast accuracy, recent movements and a form to register sales, purchases and adjustments |
+
+- Pages are Server Components: data is fetched on the server, in parallel, and the page arrives already rendered.
+- The stock form uses a Server Action, so the browser never calls the API directly. The API URL stays private (`API_URL`) and the backend does not need to be exposed to the browser.
+- After a change, `revalidatePath` refreshes the pages that show stock.
+- Filters are a plain GET form, so they live in the URL and can be shared.
+- The chart is built with Recharts.
 
 ## Demand forecasting
 
