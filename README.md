@@ -137,7 +137,7 @@ The dashboard is a Next.js App Router application in `frontend/`.
 - After a change, `revalidatePath` refreshes the pages that show stock.
 - Filters are a plain GET form, so they live in the URL and can be shared.
 - Each page has a skeleton loader (`loading.tsx`) shaped like its content, shown while data is fetched.
-- Light and dark themes. The first visit follows the system setting, the toggle choice is remembered, and an inline script applies it before the first paint so there is no flash. Colors are semantic tokens defined once in `globals.css`.
+- Light and dark themes with a sun and moon switch and a smooth cross-fade (View Transitions API, with a CSS fallback and no animation when the user prefers reduced motion). The first visit follows the system setting, the choice is remembered, and an inline script applies it before the first paint so there is no flash. Colors are semantic tokens defined once in `globals.css`.
 
 ![Product list](docs/screenshots/products.png)
 
