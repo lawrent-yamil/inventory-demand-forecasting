@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 
 def test_list_products_includes_stock(client, product):
@@ -126,3 +126,23 @@ def test_summary(client, product):
     assert body["stock_value"] == "40.00"
     assert body["units_sold_last_30_days"] == 2
     assert body["revenue_last_30_days"] == "19.00"
+
+
+def test_product_forecast_endpoint(client, product):
+    last_week = (date.today() - timedelta(days=7)).isoformat()
+    client.post("/sales", json={"product_id": product.id, "quantity": 2, "sold_on": last_week})
+    response = client.get(f"/products/{product.id}/forecast", params={"horizon": 4})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["sku"] == "TL-100"
+    assert body["method"] == "baseline"  # far too little history for the model
+    assert len(body["forecast"]) == 4
+    assert body["reorder"]["stock_on_hand"] == 8
+
+
+def test_reorder_report(client, product):
+    response = client.get("/reorder")
+    assert response.status_code == 200
+    items = response.json()
+    assert [item["sku"] for item in items] == ["TL-100"]
+    assert client.get("/reorder", params={"status": "bad"}).status_code == 422

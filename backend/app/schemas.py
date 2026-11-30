@@ -98,3 +98,46 @@ class Summary(BaseModel):
     stock_value: Decimal
     units_sold_last_30_days: int
     revenue_last_30_days: Decimal
+
+
+class ForecastWeek(BaseModel):
+    week_start: date
+    units: float
+    lower: float | None = None
+    upper: float | None = None
+
+
+class BacktestRead(BaseModel):
+    weeks: int
+    model_mae: float
+    baseline_mae: float
+    model_wape: float
+    baseline_wape: float
+
+
+class ReorderAdviceRead(BaseModel):
+    stock_on_hand: int
+    avg_daily_demand: float
+    days_of_cover: float | None
+    safety_stock: int
+    reorder_point: int
+    suggested_order: int
+    status: Literal["ok", "reorder", "critical"]
+
+
+class ProductForecast(BaseModel):
+    product_id: int
+    sku: str
+    name: str
+    method: str
+    history: list[ForecastWeek]
+    forecast: list[ForecastWeek]
+    backtest: BacktestRead | None
+    reorder: ReorderAdviceRead
+
+
+class ReorderItem(ReorderAdviceRead):
+    product_id: int
+    sku: str
+    name: str
+    lead_time_days: int
