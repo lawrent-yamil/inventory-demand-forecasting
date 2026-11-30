@@ -1,5 +1,7 @@
 # Inventory Demand Forecasting
 
+[![CI](https://github.com/lawrent-yamil/inventory-demand-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/lawrent-yamil/inventory-demand-forecasting/actions/workflows/ci.yml)
+
 Inventory management system with sales-based demand forecasting. Next.js, FastAPI, PostgreSQL and Scikit-Learn.
 
 > Work in progress. The full documentation, screenshots and live demo link will be added as the project is completed.
@@ -205,10 +207,18 @@ npm run dev
 
 ```bash
 cd backend && pytest
-cd frontend && npm run lint
+cd frontend && npm run lint && npm run typecheck
 ```
 
 API tests run against a separate PostgreSQL database (`inventory_test`, created automatically, configurable with `TEST_DATABASE_URL`). Each test runs inside a transaction that is rolled back at the end, so tests are isolated and leave no data behind.
+
+## Continuous integration
+
+GitHub Actions runs on every push and pull request (`.github/workflows/ci.yml`):
+
+- **Backend:** Ruff lint and format check, Alembic migrations on a PostgreSQL service, `alembic check` to make sure the models and migrations are in sync, sample data load, the pytest suite and the forecast backtest report.
+- **Frontend:** ESLint, TypeScript type check and production build.
+- **Docker:** builds both images, starts the whole stack with Docker Compose and checks that the API and the dashboard respond.
 
 ## License
 
