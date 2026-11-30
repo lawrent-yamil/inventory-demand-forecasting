@@ -1,11 +1,12 @@
 "use client";
 
-export default function Error({ error, reset }: { error: Error; reset: () => void }) {
+export default function Error({ reset }: { reset: () => void }) {
   return (
     <div className="rounded-lg border border-red-200 bg-red-50 p-6">
       <h2 className="font-medium text-red-800">Something went wrong</h2>
       <p className="mt-1 text-sm text-red-700">
-        {error.message || "The API could not be reached. Check that the backend is running."}
+        The API could not be reached. In the online demo the API runs on a free plan that sleeps
+        when idle and takes up to a minute to wake up, so please try again shortly.
       </p>
       <button
         onClick={reset}

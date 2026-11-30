@@ -1,0 +1,36 @@
+# Reloads the sample data in the online demo database every Monday, so the
+# two years of history always end yesterday and the dashboard looks current.
+# Needs the repository secret DEMO_DATABASE_URL (the Neon connection string).
+name: Refresh demo data
+
+on:
+  schedule:
+    - cron: "0 7 * * 1" # Mondays 07:00 UTC (01:00 in Costa Rica)
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+    steps:
+      - name: Check the secret is configured
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DEMO_DATABASE_URL is not set. Skipping."
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Apply migrations
+        run: alembic upgrade head
+      - name: Reload sample data
+        run: python -m app.seed --reset

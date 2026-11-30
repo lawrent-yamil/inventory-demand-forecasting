@@ -212,6 +212,18 @@ cd frontend && npm run lint && npm run typecheck
 
 API tests run against a separate PostgreSQL database (`inventory_test`, created automatically, configurable with `TEST_DATABASE_URL`). Each test runs inside a transaction that is rolled back at the end, so tests are isolated and leave no data behind.
 
+## Deployment
+
+| Part      | Hosting | Notes |
+| --------- | ------- | ----- |
+| Dashboard | Vercel  | Root directory `frontend`, environment variable `API_URL` |
+| API       | Render  | Docker web service from `render.yaml`, environment variable `DATABASE_URL` |
+| Database  | Neon    | Serverless PostgreSQL |
+
+- Render deploys the API after CI passes, and the container applies migrations on start.
+- The `Refresh demo data` workflow reloads the sample data every Monday so the history always ends yesterday. It reads the Neon connection string from the `DEMO_DATABASE_URL` repository secret and can also be run by hand from the Actions tab.
+- The API runs on a free plan that sleeps after 15 minutes without traffic, so the first request after a while can take up to a minute.
+
 ## Continuous integration
 
 GitHub Actions runs on every push and pull request (`.github/workflows/ci.yml`):
