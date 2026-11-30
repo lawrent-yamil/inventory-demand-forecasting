@@ -4,24 +4,54 @@
 
 Inventory management system with sales-based demand forecasting. Next.js, FastAPI, PostgreSQL and Scikit-Learn.
 
-> Work in progress. The full documentation, screenshots and live demo link will be added as the project is completed.
+**Live demo:** [inventory-demand-forecasting-pi.vercel.app](https://inventory-demand-forecasting-pi.vercel.app/)
+**API docs:** [inventory-forecast-api-faru.onrender.com/docs](https://inventory-forecast-api-faru.onrender.com/docs)
+
+The API runs on a free plan that sleeps when idle, so the first visit can take up to a minute.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+## What it does
+
+- Tracks products, sales and stock through a ledger of inventory movements.
+- Forecasts weekly demand per product for the next 8 weeks with a Scikit-Learn regression model, with an 80% prediction range.
+- Checks its own accuracy: the model is backtested on 12 weeks it has not seen and compared with a simple baseline. On the sample data its error (WAPE) is 12.8% against 24.5% for the baseline.
+- Turns the forecast into reorder advice: safety stock, reorder point, suggested order quantity, and a status of critical, reorder or ok for each product.
+- Lets users register sales, supplier purchases and stock adjustments, with rules that keep stock from going negative even under concurrent requests.
+
+![Product detail with forecast and backtest](docs/screenshots/product-detail.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    user[Browser] --> web["Next.js dashboard<br/>(Vercel)"]
+    web -- "Server Components and<br/>Server Actions" --> api["FastAPI<br/>(Render, Docker)"]
+    api --> forecast["Forecasting<br/>Scikit-Learn + pandas"]
+    api -- "SQLAlchemy" --> db[("PostgreSQL<br/>(Neon)")]
+    ci["GitHub Actions"] -. "tests, Docker build,<br/>weekly data refresh" .-> api
+    ci -.-> db
+```
 
 ## Stack
 
-| Layer    | Technology                          |
-| -------- | ----------------------------------- |
-| Frontend | Next.js (App Router), TypeScript, Tailwind CSS, Recharts |
-| Backend  | FastAPI, SQLAlchemy, Alembic        |
-| Database | PostgreSQL                          |
-| Forecast | Scikit-Learn (Ridge regression), pandas |
-| Tooling  | Docker Compose, pytest, Ruff, ESLint |
+| Layer    | Technology                                                    |
+| -------- | ------------------------------------------------------------- |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Recharts |
+| Backend  | Python 3.15, FastAPI, SQLAlchemy 2, Alembic, Pydantic         |
+| Database | PostgreSQL 18                                                 |
+| Forecast | Scikit-Learn (Ridge regression), pandas, NumPy                |
+| Tooling  | Docker Compose, pytest, Ruff, ESLint, GitHub Actions          |
+| Hosting  | Vercel, Render, Neon                                          |
 
 ## Project structure
 
 ```
 backend/    FastAPI application (API, database access, forecasting)
 frontend/   Next.js dashboard
+docs/       Screenshots
 docker-compose.yml
+render.yaml Render service definition
 ```
 
 ## Data model
@@ -106,6 +136,8 @@ The dashboard is a Next.js App Router application in `frontend/`.
 - The stock form uses a Server Action, so the browser never calls the API directly. The API URL stays private (`API_URL`) and the backend does not need to be exposed to the browser.
 - After a change, `revalidatePath` refreshes the pages that show stock.
 - Filters are a plain GET form, so they live in the URL and can be shared.
+
+![Product list](docs/screenshots/products.png)
 - The chart is built with Recharts.
 
 ## Demand forecasting
