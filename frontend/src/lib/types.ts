@@ -51,12 +51,20 @@ export type ForecastWeek = {
   upper: number | null;
 };
 
+export type BacktestWeek = {
+  week_start: string;
+  actual: number;
+  predicted: number;
+  baseline: number;
+};
+
 export type Backtest = {
   weeks: number;
   model_mae: number;
   baseline_mae: number;
   model_wape: number;
   baseline_wape: number;
+  points: BacktestWeek[];
 };
 
 export type ProductForecast = {

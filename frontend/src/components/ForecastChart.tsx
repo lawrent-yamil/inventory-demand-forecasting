@@ -6,6 +6,7 @@ import {
   ComposedChart,
   Legend,
   Line,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -14,11 +15,12 @@ import {
 } from "recharts";
 
 import { formatShortDate } from "@/lib/format";
-import type { ForecastWeek } from "@/lib/types";
+import type { BacktestWeek, ForecastWeek } from "@/lib/types";
 
 type Point = {
   week: string;
   actual?: number;
+  backtest?: number;
   forecast?: number;
   range?: [number, number];
 };
@@ -26,11 +28,20 @@ type Point = {
 export function ForecastChart({
   history,
   forecast,
+  backtest = [],
 }: {
   history: ForecastWeek[];
   forecast: ForecastWeek[];
+  backtest?: BacktestWeek[];
 }) {
-  const data: Point[] = history.map((w) => ({ week: w.week_start, actual: w.units }));
+  // What the model predicted for the held-out weeks, drawn over what really sold.
+  const predicted = new Map(backtest.map((w) => [w.week_start, w.predicted]));
+  const data: Point[] = history.map((w) => ({
+    week: w.week_start,
+    actual: w.units,
+    backtest: predicted.get(w.week_start),
+  }));
+  const backtestStart = backtest[0]?.week_start;
   // Start the forecast line at the last actual week so both lines connect.
   const last = history.at(-1);
   if (last) {
@@ -64,6 +75,9 @@ export function ForecastChart({
           }
         />
         <Legend wrapperStyle={{ fontSize: 12 }} />
+        {backtestStart && (
+          <ReferenceArea x1={backtestStart} x2={last?.week_start} fill="#f59e0b" fillOpacity={0.06} />
+        )}
         {last && <ReferenceLine x={last.week_start} stroke="#94a3b8" strokeDasharray="3 3" />}
         <Area
           dataKey="range"
@@ -79,6 +93,15 @@ export function ForecastChart({
           stroke="#0f172a"
           strokeWidth={2}
           dot={false}
+          isAnimationActive={false}
+        />
+        <Line
+          dataKey="backtest"
+          name="Backtest prediction"
+          stroke="#d97706"
+          strokeWidth={2}
+          strokeDasharray="2 3"
+          dot={{ r: 2 }}
           isAnimationActive={false}
         />
         <Line

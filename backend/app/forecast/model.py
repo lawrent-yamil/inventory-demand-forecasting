@@ -42,12 +42,21 @@ class ForecastPoint:
 
 
 @dataclass
+class BacktestWeek:
+    week_start: pd.Timestamp
+    actual: float
+    predicted: float
+    baseline: float
+
+
+@dataclass
 class Backtest:
     weeks: int
     model_mae: float
     baseline_mae: float
     model_wape: float
     baseline_wape: float
+    points: list[BacktestWeek]
 
 
 @dataclass
@@ -133,6 +142,10 @@ def backtest(weekly: pd.Series, weeks: int = BACKTEST_WEEKS) -> Backtest | None:
         baseline_mae=float(np.abs(actual - base_pred).mean()),
         model_wape=_wape(actual, model_pred),
         baseline_wape=_wape(actual, base_pred),
+        points=[
+            BacktestWeek(week, float(a), float(m), float(b))
+            for week, a, m, b in zip(test.index, actual, model_pred, base_pred, strict=True)
+        ],
     )
 
 

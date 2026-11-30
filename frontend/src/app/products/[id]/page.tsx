@@ -69,8 +69,19 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           </p>
         </div>
         <div className="mt-4">
-          <ForecastChart history={forecast.history} forecast={forecast.forecast} />
+          <ForecastChart
+            history={forecast.history}
+            forecast={forecast.forecast}
+            backtest={backtest?.points}
+          />
         </div>
+        {backtest && (
+          <p className="mt-3 text-xs text-slate-500">
+            The shaded area marks the last {backtest.weeks} weeks. For those weeks the model was
+            trained without them and asked to predict them; the orange line is what it predicted
+            and the black line is what really sold.
+          </p>
+        )}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -97,8 +108,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 <Row label="Model MAE (units/week)" value={backtest.model_mae.toFixed(1)} />
               </dl>
               <p className="mt-3 text-xs text-slate-500">
-                Backtest on the last {backtest.weeks} weeks the model did not see. Baseline is the
-                average of the previous four weeks.
+                Backtest on the last {backtest.weeks} weeks the model did not see (orange line in
+                the chart). Baseline is the average of the previous four weeks.
               </p>
             </>
           ) : (

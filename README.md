@@ -98,7 +98,7 @@ The dashboard is a Next.js App Router application in `frontend/`.
 | ----------------- | ----------------------------------------------------------------------- |
 | `/`               | Headline numbers and reorder alerts, most urgent first                  |
 | `/products`       | Product list with stock, days of cover and status, with search and category filter |
-| `/products/{id}`  | Weekly sales with the 8 week forecast and its 80% range, reorder policy, forecast accuracy, recent movements and a form to register sales, purchases and adjustments |
+| `/products/{id}`  | Weekly sales with the 8 week forecast and its 80% range, the backtest predictions for the last 12 weeks, reorder policy, forecast accuracy, recent movements and a form to register sales, purchases and adjustments |
 
 - Pages are Server Components: data is fetched on the server, in parallel, and the page arrives already rendered.
 - The stock form uses a Server Action, so the browser never calls the API directly. The API URL stays private (`API_URL`) and the backend does not need to be exposed to the browser.
@@ -126,6 +126,8 @@ The model is backtested on the last 12 complete weeks it has not seen and compar
 ```bash
 docker compose exec api python -m app.forecast.evaluate
 ```
+
+The product page draws the backtest in the chart: for the held-out weeks it shows what the model predicted next to what really sold, so the accuracy can be checked visually and not only as a number.
 
 On the sample data the model has a WAPE of 12.8% against 24.5% for the baseline, and it is better on 19 of 24 products. The gain is largest on seasonal products such as paint and garden supplies, where the baseline lags behind the seasonal change.
 

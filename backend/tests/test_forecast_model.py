@@ -103,3 +103,11 @@ def test_reorder_advice_without_demand():
     assert advice.days_of_cover is None
     assert advice.status == "reorder"
     assert advice.suggested_order == 0
+
+
+def test_backtest_returns_one_point_per_held_out_week():
+    series = _weekly_series(CATALOG[0])
+    result = backtest(series, weeks=12)
+    assert [p.week_start for p in result.points] == list(series.index[-12:])
+    assert [p.actual for p in result.points] == list(series.iloc[-12:])
+    assert all(p.predicted >= 0 for p in result.points)

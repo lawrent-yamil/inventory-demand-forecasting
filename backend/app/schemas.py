@@ -107,12 +107,20 @@ class ForecastWeek(BaseModel):
     upper: float | None = None
 
 
+class BacktestWeekRead(BaseModel):
+    week_start: date
+    actual: float
+    predicted: float
+    baseline: float
+
+
 class BacktestRead(BaseModel):
     weeks: int
     model_mae: float
     baseline_mae: float
     model_wape: float
     baseline_wape: float
+    points: list[BacktestWeekRead]
 
 
 class ReorderAdviceRead(BaseModel):
