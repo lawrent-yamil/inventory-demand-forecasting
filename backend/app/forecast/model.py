@@ -68,7 +68,8 @@ class ForecastResult:
 
 
 def _season(index: pd.DatetimeIndex) -> tuple[np.ndarray, np.ndarray]:
-    angle = 2 * np.pi * index.isocalendar().week.to_numpy(dtype=float) / 52.18
+    weeks = np.array([d.isocalendar()[1] for d in index], dtype=float)
+    angle = 2 * np.pi * weeks / 52.18
     return np.sin(angle), np.cos(angle)
 
 
@@ -86,7 +87,7 @@ def build_features(weekly: pd.Series) -> pd.DataFrame:
 def fit(weekly: pd.Series) -> Pipeline:
     data = build_features(weekly)
     model = make_pipeline(StandardScaler(), Ridge(alpha=1.0))
-    model.fit(data[FEATURES], data["units"])
+    model.fit(data[FEATURES].to_numpy(), data["units"].to_numpy())
     return model
 
 
@@ -94,24 +95,24 @@ def predict(model: Pipeline, weekly: pd.Series, horizon: int) -> list[float]:
     """Recursive forecast: each predicted week feeds the lags of the next one."""
     history = list(weekly.astype(float))
     last_week = weekly.index[-1]
+    weeks = pd.DatetimeIndex([last_week + pd.Timedelta(weeks=s) for s in range(1, horizon + 1)])
+    season_sin, season_cos = _season(weeks)
     predictions = []
-    for step in range(1, horizon + 1):
-        week = last_week + pd.Timedelta(weeks=step)
-        sin, cos = _season(pd.DatetimeIndex([week]))
-        row = pd.DataFrame(
+    for step in range(horizon):
+        row = np.array(
             [
-                {
+                [
                     # In training, week i of the history has trend i.
-                    "trend": float(len(weekly) + step - 1),
-                    "season_sin": sin[0],
-                    "season_cos": cos[0],
-                    "lag_1": history[-1],
-                    "lag_2": history[-2],
-                    "rolling_4": float(np.mean(history[-4:])),
-                }
+                    float(len(weekly) + step),
+                    season_sin[step],
+                    season_cos[step],
+                    history[-1],
+                    history[-2],
+                    float(np.mean(history[-4:])),
+                ]
             ]
         )
-        value = max(0.0, float(model.predict(row[FEATURES])[0]))
+        value = max(0.0, float(model.predict(row)[0]))
         predictions.append(value)
         history.append(value)
     return predictions
@@ -149,7 +150,7 @@ def backtest(weekly: pd.Series, weeks: int = BACKTEST_WEEKS) -> Backtest | None:
     )
 
 
-def forecast(weekly: pd.Series, horizon: int) -> ForecastResult:
+def forecast(weekly: pd.Series, horizon: int, with_backtest: bool = True) -> ForecastResult:
     """Forecast the next `horizon` weeks with an 80% prediction interval.
 
     With too little history, falls back to the naive baseline.
@@ -164,11 +165,11 @@ def forecast(weekly: pd.Series, horizon: int) -> ForecastResult:
     else:
         model = fit(weekly)
         data = build_features(weekly)
-        residuals = data["units"] - model.predict(data[FEATURES])
+        residuals = data["units"] - model.predict(data[FEATURES].to_numpy())
         std = float(residuals.std(ddof=1))
         values = predict(model, weekly, horizon)
         method = "ridge_regression"
-        result_backtest = backtest(weekly)
+        result_backtest = backtest(weekly) if with_backtest else None
 
     points = []
     for step, (week, value) in enumerate(zip(weeks_ahead, values, strict=True), start=1):

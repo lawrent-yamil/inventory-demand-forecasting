@@ -146,3 +146,9 @@ def test_reorder_report(client, product):
     items = response.json()
     assert [item["sku"] for item in items] == ["TL-100"]
     assert client.get("/reorder", params={"status": "bad"}).status_code == 422
+
+
+def test_reorder_reflects_new_sales_and_stock(client, product):
+    assert client.get("/reorder").json()[0]["stock_on_hand"] == 10
+    client.post("/sales", json={"product_id": product.id, "quantity": 4})
+    assert client.get("/reorder").json()[0]["stock_on_hand"] == 6

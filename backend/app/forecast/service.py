@@ -106,9 +106,33 @@ def product_forecast(db: Session, product: Product, horizon: int, today: date):
     return series, result, advice
 
 
+# Forecasts only change when sales change or a new week starts, so the forecasts for all
+# products are cached by date, horizon and a fingerprint of the sales table. Stock is
+# always read fresh, so purchases and adjustments show up immediately.
+_forecast_cache: dict[tuple, dict[int, ForecastResult]] = {}
+
+
+def _sales_fingerprint(db: Session) -> tuple[int, int]:
+    count, last_id = db.execute(select(func.count(Sale.id), func.max(Sale.id))).one()
+    return count, last_id or 0
+
+
+def all_forecasts(db: Session, horizon: int, today: date) -> dict[int, ForecastResult]:
+    key = (last_complete_week_start(today), horizon, _sales_fingerprint(db))
+    if key not in _forecast_cache:
+        weekly = weekly_sales(db, today)
+        product_ids = db.scalars(select(Product.id)).all()
+        _forecast_cache.clear()
+        _forecast_cache[key] = {
+            pid: forecast(series_for(weekly, pid), horizon, with_backtest=False)
+            for pid in product_ids
+        }
+    return _forecast_cache[key]
+
+
 def reorder_report(db: Session, horizon: int, today: date):
     """Reorder advice for every product, most urgent first."""
-    weekly = weekly_sales(db, today)
+    forecasts = all_forecasts(db, horizon, today)
     stock = stock_subquery()
     rows = db.execute(
         select(Product, func.coalesce(stock.c.stock, 0)).outerjoin(
@@ -117,7 +141,7 @@ def reorder_report(db: Session, horizon: int, today: date):
     ).all()
     report = []
     for product, on_hand in rows:
-        result = forecast(series_for(weekly, product.id), horizon)
+        result = forecasts.get(product.id) or forecast(pd.Series(dtype=float), horizon)
         report.append((product, reorder_advice(product, int(on_hand), result)))
 
     urgency = {"critical": 0, "reorder": 1, "ok": 2}

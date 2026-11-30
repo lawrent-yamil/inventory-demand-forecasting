@@ -147,7 +147,7 @@ Each product is classified as `critical` (stock runs out before a new order coul
 
 - Sales are recorded only when there is stock, so weeks with stockouts understate real demand.
 - Open purchase orders are not tracked yet, so the advice assumes nothing is on the way.
-- Forecasts are computed on request. With many products they should be precomputed on a schedule.
+- Forecasts are computed on request and cached until sales change or a new week starts. With thousands of products they should be precomputed on a schedule.
 
 ## Sample data
 
