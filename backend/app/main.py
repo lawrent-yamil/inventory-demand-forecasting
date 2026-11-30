@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import categories, movements, products, sales, summary
 from app.core.config import settings
 from app.db import database_is_up
 
@@ -21,3 +22,7 @@ app.add_middleware(
 @app.get("/health", tags=["health"])
 def health() -> dict[str, str]:
     return {"status": "ok", "database": "up" if database_is_up() else "down"}
+
+
+for router in (categories.router, products.router, sales.router, movements.router, summary.router):
+    app.include_router(router)

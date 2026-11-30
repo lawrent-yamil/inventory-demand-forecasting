@@ -53,7 +53,11 @@ class Product(Base):
 
 
 class Sale(Base):
-    """One row per product per day with the units sold. This is the forecasting input."""
+    """Units of a product sold on a given day. This is the forecasting input.
+
+    The sample data has one row per product per day; sales registered through the API
+    add more rows, and the forecast aggregates them by period.
+    """
 
     __tablename__ = "sales"
     __table_args__ = (

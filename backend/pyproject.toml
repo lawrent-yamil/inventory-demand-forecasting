@@ -8,3 +8,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI declares query parameters and dependencies as default values.
+extend-immutable-calls = ["fastapi.Query", "fastapi.Depends"]

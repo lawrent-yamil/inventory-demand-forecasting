@@ -8,7 +8,7 @@ Usage:
 import argparse
 from datetime import date, timedelta
 
-from sqlalchemy import delete, insert, select
+from sqlalchemy import insert, select, text
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
@@ -20,8 +20,9 @@ HISTORY_DAYS = 730
 
 
 def reset(db: Session) -> None:
-    for model in (InventoryMovement, Sale, Product, Category):
-        db.execute(delete(model))
+    # TRUNCATE is faster than DELETE and RESTART IDENTITY makes ids start at 1 again.
+    tables = ", ".join(m.__tablename__ for m in (InventoryMovement, Sale, Product, Category))
+    db.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
 
 
 def load(db: Session, end: date, seed: int) -> dict[str, int]:
